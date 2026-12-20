@@ -1,0 +1,36 @@
+appId: eg.edu.hue.grades
+productName: HUE Grades
+copyright: Horus University Egypt
+directories:
+  output: dist
+  buildResources: build
+files:
+  - out/**
+  - package.json
+  - '!**/*.map'
+extraResources:
+  - from: build/icon.png
+    to: icon.png
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+  artifactName: HUE-Grades-Setup-${version}.${ext}
+  # البرنامج مش موقّع: ويندوز هيظهر تحذير SmartScreen أول مرة
+  signAndEditExecutable: true
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: رصد الدرجات HUE
+  uninstallDisplayName: HUE Grades - رصد الدرجات
+  deleteAppDataOnUninstall: false
+publish:
+  provider: github
+  owner: moali30
+  repo: Bus.Student.Portal.Hue
+  releaseType: release

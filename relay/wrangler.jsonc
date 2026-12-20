@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hue-relay",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-06-01",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "ShareRoom" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ShareRoom"] }],
+  "observability": { "enabled": true }
+}
