@@ -113,7 +113,12 @@ cd relay && npm install && npm run dev
 ### إصدار نسخة جديدة
 
 الـ workflow في `.github/workflows/release.yml` بيبني ملف `.exe` على ويندوز مع كل push
-(بيترفع كـ artifact). لنشر نسخة للمستخدمين (والتحديث التلقائي):
+(بيترفع كـ artifact). لنشر نسخة للمستخدمين (والتحديث التلقائي) فيه طريقتين:
+
+- من GitHub: **Releases ← Draft a new release**، اعمل tag جديد زي `v1.0.1`، واختار الفرع،
+  وبعدين **Publish release**. البناء بيبدأ لوحده وبيرفع ملف التثبيت على الـ Release
+  في حدود 10 دقايق.
+- أو من سطر الأوامر:
 
 ```bash
 git tag v1.0.1

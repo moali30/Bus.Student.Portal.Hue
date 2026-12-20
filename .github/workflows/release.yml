@@ -1,12 +1,15 @@
 # بيبني برنامج ويندوز (.exe) ويرفعه كـ Release على GitHub
 # - أي push على أي فرع: بيبني ويرفع الملف كـ artifact (للتجربة)
-# - tag بيبدأ بـ v (مثلاً v1.0.1): بيبني وينشر Release، والبرامج المتثبتة بتتحدث لوحدها
+# - tag بيبدأ بـ v (مثلاً v1.0.1)، أو Release اتعمل من صفحة GitHub:
+#   بيبني ويرفع ملف التثبيت على الـ Release، والبرامج المتثبتة بتتحدث لوحدها
 name: Build Windows app
 
 on:
   push:
     branches: ['**']
     tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
