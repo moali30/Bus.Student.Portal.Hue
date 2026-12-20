@@ -1,5 +1,5 @@
 {
-  "name": "hue-relay",
+  "name": "marsad-sync",
   "version": "1.0.0",
   "private": true,
   "description": "سيرفر المزامنة الوسيط لبرنامج رصد الدرجات (Cloudflare Worker + Durable Objects)",

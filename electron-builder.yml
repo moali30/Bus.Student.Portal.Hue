@@ -1,6 +1,6 @@
-appId: eg.edu.hue.grades
-productName: HUE Grades
-copyright: Horus University Egypt
+appId: app.marsad.desktop
+productName: Marsad
+copyright: Marsad
 directories:
   output: dist
   buildResources: build
@@ -17,7 +17,7 @@ win:
     - target: nsis
       arch: [x64]
   icon: build/icon.png
-  artifactName: HUE-Grades-Setup-${version}.${ext}
+  artifactName: Marsad-Setup-${version}.${ext}
   # البرنامج مش موقّع: ويندوز هيظهر تحذير SmartScreen أول مرة
   signAndEditExecutable: true
 nsis:
@@ -26,8 +26,8 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: always
   createStartMenuShortcut: true
-  shortcutName: رصد الدرجات HUE
-  uninstallDisplayName: HUE Grades - رصد الدرجات
+  shortcutName: مرصد
+  uninstallDisplayName: مرصد (Marsad) - رصد الدرجات
   deleteAppDataOnUninstall: false
 publish:
   provider: github

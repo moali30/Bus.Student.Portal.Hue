@@ -1,10 +1,10 @@
 {
-  "name": "hue-grades",
-  "productName": "HUE Grades",
-  "version": "1.0.0",
-  "description": "برنامج رصد الدرجات - لجنة القياس والتقويم",
+  "name": "marsad",
+  "productName": "Marsad",
+  "version": "2.0.0",
+  "description": "مَرصد — رصد درجات أعمال السنة، أوفلاين، مع مشاركة ومزامنة بين الأجهزة",
   "main": "./out/main/index.js",
-  "author": "HUE",
+  "author": "Marsad",
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
@@ -20,6 +20,7 @@
     "electron-updater": "^6.8.11"
   },
   "devDependencies": {
+    "@fontsource-variable/readex-pro": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^24.19.5",

@@ -1,7 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron';
-import type { HueBridge } from '../shared/api';
+import type { Bridge } from '../shared/api';
 
-const bridge: HueBridge = {
+const bridge: Bridge = {
   call: (method, ...args) => ipcRenderer.invoke('api', method, args),
   on: (event, cb) => {
     const listener = (_e: IpcRendererEvent, payload: unknown) => cb(payload as never);
@@ -12,4 +12,4 @@ const bridge: HueBridge = {
   },
 };
 
-contextBridge.exposeInMainWorld('hue', bridge);
+contextBridge.exposeInMainWorld('marsad', bridge);

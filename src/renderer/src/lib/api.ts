@@ -8,11 +8,11 @@ export function cleanError(e: unknown): string {
 }
 
 export function call<M extends ApiMethod>(method: M, ...args: Parameters<Api[M]>): Promise<Awaited<ReturnType<Api[M]>>> {
-  return window.hue.call(method, ...args);
+  return window.marsad.call(method, ...args);
 }
 
 export function on<E extends keyof Events>(event: E, cb: (p: Events[E]) => void): () => void {
-  return window.hue.on(event, cb);
+  return window.marsad.on(event, cb);
 }
 
 export type ChangeMatcher = (ev: ChangeEvent) => boolean;

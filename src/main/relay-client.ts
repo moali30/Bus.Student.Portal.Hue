@@ -45,7 +45,7 @@ export class RelayClient {
   }
 
   private async call<T>(method: string, path: string, opts: { cred?: Credentials; body?: unknown } = {}): Promise<T> {
-    const headers: Record<string, string> = { 'x-hue-client': '1' };
+    const headers: Record<string, string> = { 'x-marsad-client': '1' };
     if (opts.cred) headers.authorization = `Bearer ${opts.cred.memberId}:${opts.cred.token}`;
     if (opts.body !== undefined) headers['content-type'] = 'application/json';
     let res: Response;

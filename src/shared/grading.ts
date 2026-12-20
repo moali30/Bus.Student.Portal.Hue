@@ -19,7 +19,7 @@ export const DEFAULT_CONFIG: GradingConfig = {
   enableBonus: true,
 };
 
-export const DEFAULT_PROGRAMS = ['عام', 'محاسبة', 'إدارة'];
+export const DEFAULT_PROGRAMS = ['عام'];
 
 export type AssessmentKind = 'q' | 'a' | 'b';
 

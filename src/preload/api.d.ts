@@ -1,8 +1,8 @@
-import type { HueBridge } from '../shared/api';
+import type { Bridge } from '../shared/api';
 
 declare global {
   interface Window {
-    hue: HueBridge;
+    marsad: Bridge;
   }
 }
 

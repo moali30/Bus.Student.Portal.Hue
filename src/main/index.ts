@@ -1,4 +1,4 @@
-/** العملية الرئيسية لبرنامج رصد الدرجات */
+/** العملية الرئيسية لبرنامج «مَرصد» */
 import { app, BrowserWindow, dialog, ipcMain, Menu, shell } from 'electron';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
@@ -13,9 +13,10 @@ process.removeAllListeners('warning');
 process.on('warning', (w) => {
   if (w.name !== 'ExperimentalWarning') console.warn(w);
 });
-if (process.env.HUE_DATA_DIR) app.setPath('userData', process.env.HUE_DATA_DIR);
+if (process.env.MARSAD_DATA_DIR) app.setPath('userData', process.env.MARSAD_DATA_DIR);
 
-const DB_NAME = 'hue-grades.db';
+const DB_NAME = 'marsad.db';
+const BACKUP_EXT = '.marsad';
 const KEEP_BACKUPS = 15;
 
 let win: BrowserWindow | null = null;
@@ -36,7 +37,7 @@ function listBackups(): BackupInfo[] {
   const dir = backupsDir();
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
-    .filter((f) => f.endsWith('.huebak'))
+    .filter((f) => f.endsWith(BACKUP_EXT))
     .map((name) => {
       const path = join(dir, name);
       const st = statSync(path);
@@ -51,7 +52,7 @@ function autoBackup() {
     mkdirSync(backupsDir(), { recursive: true });
     const list = listBackups();
     if (list[0] && Date.now() - list[0].at < 20 * 3600 * 1000) return;
-    store.backupTo(join(backupsDir(), `auto_${stamp()}.huebak`));
+    store.backupTo(join(backupsDir(), `auto_${stamp()}${BACKUP_EXT}`));
     for (const old of listBackups().slice(KEEP_BACKUPS)) rmSync(old.path, { force: true });
   } catch (e) {
     console.error('auto backup failed', e);
@@ -133,8 +134,8 @@ function createApi(): Api {
 
     exportBackup: async () => {
       const r = await dialog.showSaveDialog(win!, {
-        defaultPath: `نسخة-احتياطية-رصد-الدرجات_${stamp()}.huebak`,
-        filters: [{ name: 'نسخة احتياطية', extensions: ['huebak'] }],
+        defaultPath: `نسخة-احتياطية-مرصد_${stamp()}${BACKUP_EXT}`,
+        filters: [{ name: 'نسخة احتياطية', extensions: [BACKUP_EXT.slice(1)] }],
       });
       if (r.canceled || !r.filePath) return null;
       if (existsSync(r.filePath)) rmSync(r.filePath);
@@ -145,7 +146,10 @@ function createApi(): Api {
       let file = path;
       if (!file) {
         const r = await dialog.showOpenDialog(win!, {
-          filters: [{ name: 'نسخة احتياطية', extensions: ['huebak', 'db'] }],
+          filters: [
+            { name: 'نسخة احتياطية', extensions: [BACKUP_EXT.slice(1), 'db'] },
+            { name: 'كل الملفات', extensions: ['*'] },
+          ],
           properties: ['openFile'],
         });
         if (r.canceled || !r.filePaths[0]) return false;
@@ -163,7 +167,7 @@ function createApi(): Api {
       });
       if (confirm.response !== 0) return false;
       mkdirSync(backupsDir(), { recursive: true });
-      store.backupTo(join(backupsDir(), `before-restore_${stamp()}.huebak`));
+      store.backupTo(join(backupsDir(), `before-restore_${stamp()}${BACKUP_EXT}`));
       sync.stop();
       store.close();
       for (const ext of ['', '-wal', '-shm']) rmSync(dbPath() + ext, { force: true });
@@ -191,8 +195,8 @@ function createWindow() {
     minWidth: 1100,
     minHeight: 680,
     show: false,
-    title: 'رصد الدرجات',
-    backgroundColor: '#f6f7fb',
+    title: 'مَرصد',
+    backgroundColor: '#f3f5fa',
     autoHideMenuBar: true,
     icon: app.isPackaged ? join(process.resourcesPath, 'icon.png') : join(__dirname, '../../build/icon.png'),
     webPreferences: {

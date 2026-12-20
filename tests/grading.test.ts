@@ -93,9 +93,9 @@ describe('الساعة والصلاحيات والتشفير', () => {
       key,
     };
     const code = encodeInvite(p);
-    expect(code.startsWith('HUE1-')).toBe(true);
+    expect(code.startsWith('MRS1-')).toBe(true);
     expect(decodeInvite(`  ${code}\n`)).toEqual(p);
-    expect(decodeInvite('HUE1-abc')).toBeNull();
+    expect(decodeInvite('MRS1-abc')).toBeNull();
     const ct = encrypt(key, 'share', [{ a: 'درجة' }]);
     expect(decrypt(key, 'share', ct)).toEqual([{ a: 'درجة' }]);
     expect(() => decrypt(key, 'other', ct)).toThrow();

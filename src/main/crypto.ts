@@ -45,7 +45,7 @@ export interface InvitePayload {
   key: string;
 }
 
-const INVITE_PREFIX = 'HUE1-';
+const INVITE_PREFIX = 'MRS1-';
 
 function uuidToBytes(id: string): Buffer {
   const hex = id.replace(/-/g, '');

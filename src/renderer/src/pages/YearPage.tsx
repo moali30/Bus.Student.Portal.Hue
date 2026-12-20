@@ -20,7 +20,7 @@ import { createCourse, updateCourse, updateYear, type CourseInput } from '@share
 import type { Change, CourseSummary, YearData } from '@shared/types';
 import { call, cleanError, useLive } from '../lib/api';
 import { exportYearWorkbook } from '../lib/excel';
-import { Badge, Button, Card, EmptyState, Field, Input, Loading, Modal, ProgressBar, Tabs, useConfirm, useToast } from '../components/ui';
+import { Badge, Button, Card, EmptyState, Field, IconButton, Input, Kpi, Loading, Modal, PageHeader, ProgressBar, Tabs, useConfirm, useToast } from '../components/ui';
 import { CourseEditor, emptyCourse, validCourse } from '../components/CourseEditor';
 import { ShareManager } from '../components/ShareManager';
 import { AuditLog } from '../components/AuditLog';
@@ -54,87 +54,106 @@ export function YearPage() {
     else if (msg) toast(msg);
   };
 
+  const students = courses.reduce((a, c) => a + c.studentCount, 0);
+  const graded = students ? Math.round(courses.reduce((a, c) => a + c.gradedPercent * c.studentCount, 0) / students) : 0;
+
   return (
-    <div className="mx-auto max-w-6xl px-8 py-8 animate-fade-in">
-      <div className="mb-1 flex items-center gap-1 text-sm text-slate-500">
-        <Link to="/" className="hover:text-slate-800">
-          السنوات الدراسية
-        </Link>
-        <ChevronLeft className="size-4" />
-      </div>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900">{year.name}</h1>
+    <div className="min-h-full animate-fade-in">
+      <PageHeader
+        crumbs={
+          <>
+            <Link to="/" className="hover:text-slate-800">
+              السنوات الدراسية
+            </Link>
+            <ChevronLeft className="size-3.5" />
+          </>
+        }
+        title={year.name}
+        badges={
+          <>
             {year.archived && <Badge>مؤرشفة</Badge>}
             {access.role === 'member' && <Badge color="sky">متشاركة معاك</Badge>}
             {access.role === 'readonly' && <Badge color="amber">مشاهدة بس</Badge>}
-          </div>
-          <p className="mt-1 text-sm text-slate-500">
-            {courses.length} مادة · البرامج: {year.programs.join('، ') || '—'}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            icon={<Download className="size-4" />}
-            onClick={async () => {
-              try {
-                if (await exportYearWorkbook(year.id)) toast('اتحفظ ملف Excel للسنة كاملة');
-              } catch (e) {
-                toast(cleanError(e), 'error');
-              }
-            }}
-          >
-            تصدير Excel
-          </Button>
-          {canEdit && (
-            <>
-              <Button icon={<Pencil className="size-4" />} onClick={() => setRenaming(true)}>
-                تعديل الاسم
-              </Button>
-              <Button
-                icon={year.archived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
-                onClick={() => void mutate(updateYear(year.id, { archived: !year.archived }), year.archived ? 'رجعت السنة من الأرشيف' : 'اتأرشفت السنة')}
-              >
-                {year.archived ? 'إلغاء الأرشفة' : 'أرشفة'}
-              </Button>
-            </>
-          )}
-          {isOwner && (
+          </>
+        }
+        meta={<span>البرامج: {year.programs.join('، ') || '—'}</span>}
+        actions={
+          <>
             <Button
-              variant="ghost"
-              className="text-rose-600 hover:bg-rose-50"
-              icon={<Trash2 className="size-4" />}
+              icon={<Download className="size-4" />}
               onClick={async () => {
-                const ok = await confirm({
-                  title: `حذف ${year.name}؟`,
-                  text: 'السنة بكل موادها هتختفي. تقدر ترجعها بعدين من «سنوات محذوفة» في الصفحة الرئيسية.',
-                  confirm: 'حذف',
-                  danger: true,
-                });
-                if (!ok) return;
-                await mutate(updateYear(year.id, { deleted: true }), 'اتحذفت السنة');
-                navigate('/');
+                try {
+                  if (await exportYearWorkbook(year.id)) toast('اتحفظ ملف Excel للسنة كاملة');
+                } catch (e) {
+                  toast(cleanError(e), 'error');
+                }
               }}
             >
-              حذف
+              تصدير Excel
             </Button>
-          )}
+            {canEdit && (
+              <>
+                <IconButton label="تعديل الاسم" className="size-10 border border-line bg-white" onClick={() => setRenaming(true)}>
+                  <Pencil className="size-4" />
+                </IconButton>
+                <IconButton
+                  label={year.archived ? 'إلغاء الأرشفة' : 'أرشفة'}
+                  className="size-10 border border-line bg-white"
+                  onClick={() => void mutate(updateYear(year.id, { archived: !year.archived }), year.archived ? 'رجعت السنة من الأرشيف' : 'اتأرشفت السنة')}
+                >
+                  {year.archived ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
+                </IconButton>
+              </>
+            )}
+            {isOwner && (
+              <IconButton
+                label="حذف السنة"
+                className="size-10 border border-line bg-white text-rose-500 hover:bg-rose-50 hover:text-rose-600"
+                onClick={async () => {
+                  const ok = await confirm({
+                    title: `حذف ${year.name}؟`,
+                    text: 'السنة بكل موادها هتختفي. تقدر ترجعها بعدين من «سنوات محذوفة» في الصفحة الرئيسية.',
+                    confirm: 'حذف',
+                    danger: true,
+                  });
+                  if (!ok) return;
+                  await mutate(updateYear(year.id, { deleted: true }), 'اتحذفت السنة');
+                  navigate('/');
+                }}
+              >
+                <Trash2 className="size-4" />
+              </IconButton>
+            )}
+            {canEdit && (
+              <Button variant="primary" icon={<BookPlus className="size-4" />} onClick={() => setCreating(true)}>
+                مادة جديدة
+              </Button>
+            )}
+          </>
+        }
+        tabs={
+          <Tabs
+            flush
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { id: 'courses', label: 'المواد', icon: <BookOpen className="size-4" /> },
+              { id: 'programs', label: 'البرامج', icon: <Tags className="size-4" /> },
+              { id: 'share', label: 'المشاركة', icon: <Share2 className="size-4" /> },
+              { id: 'log', label: 'سجل التعديلات', icon: <History className="size-4" /> },
+            ]}
+          />
+        }
+      >
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <Kpi label="المواد" value={courses.length} icon={<BookOpen className="size-5" />} />
+          <Kpi label="قيود الطلاب" value={students} icon={<Users className="size-5" />} />
+          <Kpi label="نسبة الرصد" value={`${graded}%`} icon={<ListChecks className="size-5" />} tone={graded === 100 ? 'green' : 'brand'} progress={graded} />
+          <Kpi label="البرامج" value={year.programs.length} icon={<Tags className="size-5" />} tone="gold" />
         </div>
-      </div>
+      </PageHeader>
 
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { id: 'courses', label: 'المواد', icon: <BookOpen className="size-4" /> },
-          { id: 'programs', label: 'البرامج', icon: <Tags className="size-4" /> },
-          { id: 'share', label: 'المشاركة', icon: <Share2 className="size-4" /> },
-          { id: 'log', label: 'سجل التعديلات', icon: <History className="size-4" /> },
-        ]}
-      />
-
-      <div className="mt-6">
+      <div className="mx-auto max-w-6xl px-8 py-7">
         {tab === 'courses' && <CoursesTab data={data.data} canCreate={canEdit} onCreate={() => setCreating(true)} />}
         {tab === 'programs' && <ProgramsTab data={data.data} canEdit={canEdit} />}
         {tab === 'share' && <ShareManager scopeType="year" scopeId={year.id} yearId={year.id} access={access} />}
@@ -185,7 +204,7 @@ function CoursesTab({ data, canCreate, onCreate }: { data: YearData; canCreate: 
         {canCreate && (
           <button
             onClick={onCreate}
-            className="flex min-h-[150px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-200 text-slate-500 transition-colors hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
+            className="flex min-h-[150px] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line text-slate-500 transition-colors hover:border-brand-300 hover:bg-brand-50/40 hover:text-brand-700"
           >
             <BookPlus className="size-6" />
             <span className="text-sm font-semibold">مادة جديدة</span>
@@ -224,10 +243,10 @@ function CourseCard({ course }: { course: CourseSummary }) {
   const c = course.config;
   return (
     <Link to={`/courses/${course.id}`} state={{ yearId: course.yearId }} className="group block">
-      <Card className="h-full p-5 transition-all group-hover:-translate-y-0.5 group-hover:border-brand-200 group-hover:shadow-md">
+      <Card className="h-full p-5 transition-all group-hover:-translate-y-0.5 group-hover:border-brand-200 group-hover:shadow-[0_12px_28px_-12px_rgb(33_64_176/0.28)]">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-bold text-slate-900">{course.name}</h3>
+            <h3 className="font-display truncate text-base font-semibold text-slate-900">{course.name}</h3>
             <div className="mt-1 flex items-center gap-2 text-xs text-slate-500">
               {course.code && (
                 <span dir="ltr" className="rounded bg-slate-100 px-1.5 py-0.5 font-mono font-semibold text-slate-600">
@@ -269,7 +288,7 @@ function ProgramsTab({ data, canEdit }: { data: YearData; canEdit: boolean }) {
   const dirty = JSON.stringify(programs) !== JSON.stringify(data.year.programs);
   return (
     <Card className="max-w-2xl p-6">
-      <h3 className="font-bold text-slate-900">البرامج</h3>
+      <h3 className="font-display font-semibold text-slate-900">البرامج</h3>
       <p className="mb-4 mt-1 text-sm text-slate-500">البرامج اللي الطلاب بيتوزعوا عليها (بتستخدم في فلترة الكشوف والإحصائيات).</p>
       <ProgramsEditor value={programs} onChange={setPrograms} disabled={!canEdit} />
       {canEdit && dirty && (

@@ -97,7 +97,7 @@ export function ShareManager({ scopeType, scopeId, yearId, access }: { scopeType
               <Users className="size-6" />
             </div>
             <div className="flex-1">
-              <h3 className="text-base font-bold text-slate-900">رصد {label} مع حد تاني</h3>
+              <h3 className="font-display text-base font-semibold text-slate-900">رصد {label} مع حد تاني</h3>
               <p className="mt-1 max-w-2xl text-sm leading-relaxed text-slate-600">
                 لما تشارك {label}، كل اللي بتضيفهم بياخدوا نسخة كاملة على جهازهم ويرصدوا حتى من غير نت، والتعديلات بتتجمع وتتزامن أول ما النت يرجع. إنت اللي بتحدد كل واحد يقدر يعمل إيه، وتقدر تلغي أي حد في أي وقت.
               </p>
@@ -188,7 +188,7 @@ function OwnedShare({ share, scopeType }: { share: ShareInfo; scopeType: ShareSc
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-slate-900">{scopeType === 'course' ? 'المادة متشاركة' : 'السنة كلها متشاركة'}</h3>
+              <h3 className="font-display font-semibold text-slate-900">{scopeType === 'course' ? 'المادة متشاركة' : 'السنة كلها متشاركة'}</h3>
               <ShareStatusBadge share={share} />
             </div>
             <p className="text-xs text-slate-500">
@@ -488,7 +488,7 @@ function ReceivedShare({ share }: { share: ShareInfo }) {
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="font-bold text-slate-900">
+            <h3 className="font-display font-semibold text-slate-900">
               {share.scopeType === 'year' ? 'سنة' : 'مادة'} متشاركة معاك من {owner?.name ?? 'زميل'}
             </h3>
             <ShareStatusBadge share={share} />

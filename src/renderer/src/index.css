@@ -2,16 +2,38 @@
 
 @theme {
   --font-sans: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-300: #a5b4fc;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-800: #3730a3;
-  --color-brand-900: #312e81;
-  --color-canvas: #f6f7fb;
+  --font-display: 'Readex Pro Variable', 'IBM Plex Sans Arabic', 'Segoe UI', sans-serif;
+
+  /* الأزرق الكوبالتي: اللون الأساسي */
+  --color-brand-50: #eef3ff;
+  --color-brand-100: #dce6ff;
+  --color-brand-200: #bfd0ff;
+  --color-brand-300: #93afff;
+  --color-brand-400: #6088fb;
+  --color-brand-500: #3d66f0;
+  --color-brand-600: #2a4fd6;
+  --color-brand-700: #2140b0;
+  --color-brand-800: #1f378c;
+  --color-brand-900: #1e336f;
+  --color-brand-950: #141f45;
+
+  /* سماء الليل: الشريط الجانبي */
+  --color-night-700: #1a2a5c;
+  --color-night-800: #12204a;
+  --color-night-900: #0c1636;
+  --color-night-950: #080f27;
+
+  /* الذهبي: لمسة خفيفة (النجمة) */
+  --color-gold-50: #fff8e8;
+  --color-gold-100: #ffefc7;
+  --color-gold-300: #ffd27a;
+  --color-gold-400: #f8bf4b;
+  --color-gold-500: #f0a82a;
+  --color-gold-600: #d38b0d;
+  --color-gold-700: #a96a08;
+
+  --color-canvas: #f3f5fa;
+  --color-line: #e3e8f2;
   --animate-fade-in: fade-in 0.18s ease-out;
   --animate-pop: pop 0.22s cubic-bezier(0.34, 1.4, 0.64, 1);
   --animate-flash: flash 2.4s ease-out;
@@ -111,7 +133,7 @@ select,
   position: sticky;
   top: 0;
   z-index: 3;
-  background: #f8fafc;
+  background: #f5f7fc;
 }
 .grid-table .sticky-col {
   position: sticky;
@@ -120,7 +142,7 @@ select,
 }
 .grid-table thead .sticky-col {
   z-index: 4;
-  background: #f8fafc;
+  background: #f5f7fc;
 }
 .grid-cell-active {
   box-shadow: inset 0 0 0 2px var(--color-brand-600);
@@ -170,6 +192,29 @@ select,
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
+}
+
+/* خلفية الشريط الجانبي: سماء بالليل */
+.night-sky {
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgba(61, 102, 240, 0.28), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(61, 102, 240, 0.16), transparent 60%),
+    linear-gradient(180deg, var(--color-night-800), var(--color-night-950));
+}
+.night-sky .stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 12%, rgba(255, 255, 255, 0.5), transparent 60%),
+    radial-gradient(1px 1px at 72% 8%, rgba(255, 255, 255, 0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 86% 22%, rgba(255, 255, 255, 0.35), transparent 60%),
+    radial-gradient(1px 1px at 40% 30%, rgba(255, 255, 255, 0.3), transparent 60%),
+    radial-gradient(1px 1px at 10% 44%, rgba(255, 255, 255, 0.25), transparent 60%);
+}
+
+/* شريط الهيدر في أول كل صفحة */
+.page-band {
+  background:
+    radial-gradient(60% 120% at 0% 0%, rgba(61, 102, 240, 0.06), transparent 70%),
+    #ffffff;
 }
 
 .no-scrollbar {

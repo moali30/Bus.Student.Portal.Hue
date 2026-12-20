@@ -48,7 +48,7 @@ export function JoinDialog({ open, onClose }: { open: boolean; onClose: () => vo
         dir="ltr"
         value={code}
         onChange={(e) => setCode(e.target.value)}
-        placeholder="HUE1-..."
+        placeholder="MRS1-..."
         className={cx(inputClass, 'h-28 resize-none py-2 font-mono text-xs leading-relaxed')}
       />
       {error && <p className="mt-2 rounded-lg bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">{error}</p>}

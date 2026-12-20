@@ -6,11 +6,13 @@ import {
   Download,
   FolderOpen,
   HardDriveDownload,
+  ImageIcon,
   Laptop,
   Printer,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
+  Upload,
   XCircle,
 } from 'lucide-react';
 import { DEFAULT_RELAY_URL } from '@shared/config';
@@ -18,24 +20,31 @@ import type { BackupInfo } from '@shared/api';
 import type { Settings } from '@shared/types';
 import { call, cleanError, fmtDate } from '../lib/api';
 import { useApp } from '../lib/app-state';
-import { Badge, Button, Card, Field, Input, Loading, ProgressBar, Select, useConfirm, useToast } from '../components/ui';
+import { Badge, Button, Card, Field, Input, Loading, PageHeader, ProgressBar, Select, useConfirm, useToast } from '../components/ui';
+import { APP_NAME, LogoMark } from '../components/Logo';
 
 export function SettingsPage() {
   const { settings, info } = useApp();
   if (!settings || !info) return <Loading />;
   return (
-    <div className="mx-auto max-w-4xl space-y-6 px-8 py-8 animate-fade-in">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">الإعدادات</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          الإصدار <span className="num font-semibold" dir="ltr">{info.version}</span>
-        </p>
+    <div className="min-h-full animate-fade-in">
+      <PageHeader
+        inner="mx-auto max-w-4xl px-8"
+        title="الإعدادات"
+        meta={
+          <span className="flex items-center gap-2">
+            <LogoMark size={18} />
+            {APP_NAME} · الإصدار <span className="num font-semibold text-slate-700" dir="ltr">{info.version}</span>
+          </span>
+        }
+      />
+      <div className="mx-auto max-w-4xl space-y-6 px-8 py-7">
+        <DeviceSection settings={settings} />
+        <PrintSection settings={settings} />
+        <BackupSection />
+        <SyncSection settings={settings} />
+        <UpdateSection />
       </div>
-      <DeviceSection settings={settings} />
-      <PrintSection settings={settings} />
-      <BackupSection />
-      <SyncSection settings={settings} />
-      <UpdateSection />
     </div>
   );
 }
@@ -44,9 +53,9 @@ function Section({ icon, title, text, children }: { icon: ReactNode; title: stri
   return (
     <Card className="p-6">
       <div className="mb-5 flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">{icon}</div>
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100">{icon}</div>
         <div>
-          <h2 className="font-bold text-slate-900">{title}</h2>
+          <h2 className="font-display text-[17px] font-semibold text-slate-900">{title}</h2>
           {text && <p className="mt-0.5 text-sm text-slate-500">{text}</p>}
         </div>
       </div>
@@ -119,39 +128,68 @@ function PrintSection({ settings }: { settings: Settings }) {
     'printFaculty',
     'printFacultyAr',
     'printCommittee',
-    'printLogoText',
+    'printLogo',
     'printLanguage',
   ]);
   const set = (patch: Partial<typeof draft>) => setDraft({ ...draft, ...patch });
+  const pickLogo = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      set({ printLogo: await imageToDataUrl(file, 320) });
+    } catch {
+      toast('مقدرتش أقرا الصورة دي، جرّب PNG أو JPG', 'error');
+    }
+  };
   return (
-    <Section icon={<Printer className="size-5" />} title="رأس الكشف الرسمي" text="البيانات اللي بتتطبع فوق كشف الدرجات.">
+    <Section icon={<Printer className="size-5" />} title="رأس الكشف" text="بيانات جهتك اللي بتتطبع فوق كشف الدرجات. سيب أي خانة فاضية لو مش محتاجها.">
+      <div className="mb-5 flex items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/60 p-4">
+        <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white">
+          {draft.printLogo ? (
+            <img src={draft.printLogo} alt="" className="max-h-full max-w-full object-contain p-1.5" />
+          ) : (
+            <ImageIcon className="size-7 text-slate-300" />
+          )}
+        </div>
+        <div className="flex-1">
+          <div className="text-sm font-semibold text-slate-800">شعار الجهة</div>
+          <p className="mt-0.5 text-xs text-slate-500">صورة PNG أو JPG، ويُفضّل تكون بخلفية شفافة. هتظهر في ركن الكشف.</p>
+          <div className="mt-2.5 flex gap-2">
+            <label className="inline-flex">
+              <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" className="hidden" onChange={(e) => { void pickLogo(e.target.files?.[0]); e.target.value = ''; }} />
+              <span className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <Upload className="size-4" /> {draft.printLogo ? 'تغيير الصورة' : 'اختار صورة'}
+              </span>
+            </label>
+            {draft.printLogo && (
+              <Button size="sm" variant="ghost" onClick={() => set({ printLogo: '' })}>
+                شيل الشعار
+              </Button>
+            )}
+          </div>
+        </div>
+      </div>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Field label="اسم الجامعة (إنجليزي)">
-          <Input dir="ltr" value={draft.printUniversity} onChange={(e) => set({ printUniversity: e.target.value })} />
+        <Field label="اسم الجهة / الجامعة (عربي)">
+          <Input value={draft.printUniversityAr} onChange={(e) => set({ printUniversityAr: e.target.value })} placeholder="مثلاً: جامعة ..." />
         </Field>
-        <Field label="اسم الجامعة (عربي)">
-          <Input value={draft.printUniversityAr} onChange={(e) => set({ printUniversityAr: e.target.value })} />
+        <Field label="اسم الجهة / الجامعة (إنجليزي)">
+          <Input dir="ltr" value={draft.printUniversity} onChange={(e) => set({ printUniversity: e.target.value })} placeholder="e.g. ... University" />
         </Field>
-        <Field label="اسم الكلية (إنجليزي)">
-          <Input dir="ltr" value={draft.printFaculty} onChange={(e) => set({ printFaculty: e.target.value })} />
-        </Field>
-        <Field label="اسم الكلية (عربي)">
+        <Field label="الكلية / القسم (عربي)">
           <Input value={draft.printFacultyAr} onChange={(e) => set({ printFacultyAr: e.target.value })} />
         </Field>
-        <Field label="اسم اللجنة">
-          <Input value={draft.printCommittee} onChange={(e) => set({ printCommittee: e.target.value })} />
+        <Field label="الكلية / القسم (إنجليزي)">
+          <Input dir="ltr" value={draft.printFaculty} onChange={(e) => set({ printFaculty: e.target.value })} />
         </Field>
-        <div className="grid grid-cols-2 gap-4">
-          <Field label="الشعار (نص)">
-            <Input dir="ltr" maxLength={6} value={draft.printLogoText} onChange={(e) => set({ printLogoText: e.target.value })} />
-          </Field>
-          <Field label="لغة الكشف الافتراضية">
-            <Select value={draft.printLanguage} onChange={(e) => set({ printLanguage: e.target.value as 'en' | 'ar' })}>
-              <option value="en">إنجليزي</option>
-              <option value="ar">عربي</option>
-            </Select>
-          </Field>
-        </div>
+        <Field label="الجهة المعتمِدة (سطر ثالث + خانة التوقيع)">
+          <Input value={draft.printCommittee} onChange={(e) => set({ printCommittee: e.target.value })} placeholder="مثلاً: لجنة الكنترول" />
+        </Field>
+        <Field label="لغة الكشف الافتراضية">
+          <Select value={draft.printLanguage} onChange={(e) => set({ printLanguage: e.target.value as 'en' | 'ar' })}>
+            <option value="ar">عربي</option>
+            <option value="en">إنجليزي</option>
+          </Select>
+        </Field>
       </div>
       <SaveBar
         dirty={dirty}
@@ -163,6 +201,32 @@ function PrintSection({ settings }: { settings: Settings }) {
       />
     </Section>
   );
+}
+
+/** بيصغّر الصورة لحد أقصى (بكسل) ويرجعها data URL عشان تتخزن في الإعدادات */
+function imageToDataUrl(file: File, max: number): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const w = img.naturalWidth || max;
+      const h = img.naturalHeight || max;
+      const k = Math.min(1, max / Math.max(w, h));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * k));
+      canvas.height = Math.max(1, Math.round(h * k));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return reject(new Error('canvas'));
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('image'));
+    };
+    img.src = url;
+  });
 }
 
 function fmtSize(bytes: number): string {

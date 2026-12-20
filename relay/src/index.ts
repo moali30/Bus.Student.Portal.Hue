@@ -56,14 +56,14 @@ export default {
     const parts = url.pathname.split('/').filter(Boolean);
 
     if (parts.length === 0 || (parts[0] === 'v1' && parts[1] === 'health')) {
-      return json({ ok: true, service: 'hue-relay', version: 1, time: Date.now() });
+      return json({ ok: true, service: 'marsad-sync', version: 1, time: Date.now() });
     }
     if (parts[0] !== 'v1' || parts[1] !== 'shares') return fail(404, 'not_found');
 
     // إنشاء مشاركة جديدة
     if (parts.length === 2) {
       if (req.method !== 'POST') return fail(405, 'method_not_allowed');
-      if (req.headers.get('x-hue-client') !== '1') return fail(400, 'bad_client');
+      if (req.headers.get('x-marsad-client') !== '1') return fail(400, 'bad_client');
       const shareId = crypto.randomUUID();
       const stub = env.ROOMS.get(env.ROOMS.idFromName(shareId));
       return stub.fetch(

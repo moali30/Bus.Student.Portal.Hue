@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, CalendarRange, Clock, KeyRound, Lock, RefreshCw, S
 import type { ShareInfo } from '@shared/types';
 import { call, timeAgo, useLive } from '../lib/api';
 import { useApp } from '../lib/app-state';
-import { Badge, Button, Card, EmptyState, Loading } from '../components/ui';
+import { Badge, Button, Card, EmptyState, Kpi, Loading, PageHeader } from '../components/ui';
 import { ShareStatusBadge } from '../components/ShareManager';
 import { JoinDialog } from '../components/JoinDialog';
 
@@ -18,35 +18,52 @@ export function SharesPage() {
   const received = list.filter((s) => s.role === 'member');
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-8 animate-fade-in">
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">المشاركة</h1>
-          <p className="mt-1 text-sm text-slate-500">كل السنين والمواد اللي بترصدها مع حد تاني</p>
-        </div>
-        <div className="flex gap-2">
-          {list.length > 0 && (
-            <Button
-              icon={<RefreshCw className={syncing ? 'size-4 animate-spin' : 'size-4'} />}
-              disabled={syncing}
-              onClick={async () => {
-                setSyncing(true);
-                try {
-                  await syncNow();
-                } finally {
-                  setSyncing(false);
-                }
-              }}
-            >
-              زامن دلوقتي
+    <div className="min-h-full animate-fade-in">
+      <PageHeader
+        inner="mx-auto max-w-5xl px-8"
+        title="المشاركة"
+        meta={<span>كل السنين والمواد اللي بترصدها مع حد تاني، وحالة المزامنة بتاعتها.</span>}
+        actions={
+          <>
+            {list.length > 0 && (
+              <Button
+                icon={<RefreshCw className={syncing ? 'size-4 animate-spin' : 'size-4'} />}
+                disabled={syncing}
+                onClick={async () => {
+                  setSyncing(true);
+                  try {
+                    await syncNow();
+                  } finally {
+                    setSyncing(false);
+                  }
+                }}
+              >
+                زامن دلوقتي
+              </Button>
+            )}
+            <Button variant="primary" icon={<KeyRound className="size-4" />} onClick={() => setJoining(true)}>
+              انضم بكود دعوة
             </Button>
-          )}
-          <Button variant="primary" icon={<KeyRound className="size-4" />} onClick={() => setJoining(true)}>
-            انضم بكود دعوة
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      >
+        {list.length > 0 && (
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Kpi label="أنا اللي مشاركها" value={owned.length} icon={<Share2 className="size-5" />} />
+            <Kpi label="متشاركة معايا" value={received.length} icon={<Users className="size-5" />} tone="gold" />
+            <Kpi
+              label="مستني يتبعت"
+              value={sync.pending}
+              sub="تعديل"
+              icon={<UploadCloud className="size-5" />}
+              tone={sync.pending ? 'amber' : 'slate'}
+            />
+            <Kpi label="آخر مزامنة" value={sync.lastSyncAt ? timeAgo(sync.lastSyncAt) : '—'} icon={<Clock className="size-5" />} tone="green" />
+          </div>
+        )}
+      </PageHeader>
 
+      <div className="mx-auto max-w-5xl px-8 py-7">
       {shares.loading && !shares.data ? (
         <Loading />
       ) : list.length === 0 ? (
@@ -83,7 +100,7 @@ export function SharesPage() {
       )}
 
       <Card className="mt-8 p-6">
-        <h3 className="font-bold text-slate-800">إزاي المشاركة بتشتغل؟</h3>
+        <h3 className="font-display text-lg font-semibold text-slate-900">إزاي المشاركة بتشتغل؟</h3>
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
           <Step n={1} title="ابدأ المشاركة" text="من تبويب «المشاركة» في السنة أو المادة. حدد كل واحد يقدر يرصد إيه: كل الدرجات، أو التقييمات المتوزعة عليه بس." />
           <Step n={2} title="ابعت الكود" text="كل شخص بياخد كود خاص بيه يتستخدم مرة واحدة. ابعتهوله واتساب أو إيميل، وهو يدخله في «انضم بكود دعوة»." />
@@ -95,6 +112,8 @@ export function SharesPage() {
         </p>
       </Card>
 
+      </div>
+
       <JoinDialog open={joining} onClose={() => setJoining(false)} />
     </div>
   );
@@ -104,6 +123,7 @@ function Section({ title, count, children }: { title: string; count: number; chi
   return (
     <section>
       <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-500">
+        <span className="size-1.5 rotate-45 rounded-[1px] bg-gold-400" />
         {title}
         <span className="num rounded-full bg-slate-200/70 px-2 text-xs text-slate-600">{count}</span>
       </h2>
@@ -121,7 +141,7 @@ function ShareRow({ share }: { share: ShareInfo }) {
   return (
     <Link to={to} state={{ yearId: share.yearId }} className="group block">
       <Card className="flex items-center gap-4 p-4 transition-all group-hover:border-brand-200 group-hover:shadow-md">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-night-700 to-night-900 text-brand-200">
           {isYear ? <CalendarRange className="size-5" /> : <BookOpen className="size-5" />}
         </div>
         <div className="min-w-0 flex-1">
@@ -163,9 +183,9 @@ function ShareRow({ share }: { share: ShareInfo }) {
 
 function Step({ n, title, text }: { n: number; title: string; text: string }) {
   return (
-    <div className="rounded-xl bg-slate-50 p-4">
+    <div className="rounded-xl border border-line bg-canvas/60 p-4">
       <div className="flex items-center gap-2">
-        <span className="num flex size-6 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">{n}</span>
+        <span className="num font-display flex size-7 items-center justify-center rounded-lg bg-night-800 text-sm font-semibold text-gold-300">{n}</span>
         <span className="font-semibold text-slate-800">{title}</span>
       </div>
       <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>

@@ -166,14 +166,12 @@ export function PrintSheet({ data }: { data: CourseData }) {
             style={{ width: '210mm', height: '297mm', padding: '12mm 14mm', fontFamily: lang === 'en' ? 'Arial, sans-serif' : undefined }}
           >
             <div className="flex items-center justify-between border-b-2 border-black pb-3">
-              <div className="flex items-center gap-3">
-                <div className="flex size-14 items-center justify-center rounded-lg border-2 border-black text-lg font-black" dir="ltr" style={{ fontFamily: 'Arial, sans-serif' }}>
-                  {settings?.printLogoText || 'HUE'}
-                </div>
+              <div className="flex min-h-14 items-center gap-3">
+                {settings?.printLogo && <img src={settings.printLogo} alt="" className="max-h-16 max-w-24 object-contain" />}
                 <div>
-                  <div className="text-base font-black">{uni}</div>
-                  <div className="text-sm font-semibold">{fac}</div>
-                  <div className="text-xs">{settings?.printCommittee}</div>
+                  {uni && <div className="text-base font-black">{uni}</div>}
+                  {fac && <div className="text-sm font-semibold">{fac}</div>}
+                  {settings?.printCommittee && <div className="text-xs">{settings.printCommittee}</div>}
                 </div>
               </div>
               <div className={cx(lang === 'ar' ? 'text-left' : 'text-right')}>
@@ -244,7 +242,7 @@ export function PrintSheet({ data }: { data: CourseData }) {
                 <div className="w-48 border-t border-black" />
               </div>
               <div className="text-center">
-                <div className="mb-8 font-bold">{settings?.printCommittee}</div>
+                <div className="mb-8 font-bold">{settings?.printCommittee || 'يعتمد'}</div>
                 <div className="w-48 border-t border-black" />
               </div>
             </div>

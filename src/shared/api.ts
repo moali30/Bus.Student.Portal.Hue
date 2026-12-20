@@ -96,7 +96,7 @@ export interface Events {
   'update-status': UpdateStatus;
 }
 
-export interface HueBridge {
+export interface Bridge {
   call<M extends ApiMethod>(method: M, ...args: Parameters<Api[M]>): Promise<Awaited<ReturnType<Api[M]>>>;
   on<E extends keyof Events>(event: E, cb: (payload: Events[E]) => void): () => void;
 }

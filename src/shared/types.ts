@@ -201,7 +201,8 @@ export interface Settings {
   printFaculty: string;
   printFacultyAr: string;
   printCommittee: string;
-  printLogoText: string;
+  /** صورة الشعار (data URL) أو فاضي */
+  printLogo: string;
   printLanguage: 'en' | 'ar';
 }
 

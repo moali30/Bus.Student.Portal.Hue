@@ -24,7 +24,7 @@ async function relayUp(): Promise<boolean> {
 }
 
 function device(name: string) {
-  const dir = mkdtempSync(join(tmpdir(), 'hue-test-'));
+  const dir = mkdtempSync(join(tmpdir(), 'marsad-test-'));
   const store = new Store(join(dir, 'data.db'));
   store.updateSettings({ deviceName: name });
   const sync = new SyncEngine(store, () => RELAY, { sockets: false, pollMs: 3_600_000 });

@@ -1,30 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import {
   BarChart3,
   BookOpen,
   ChevronLeft,
+  CircleCheck,
   Download,
   Eye,
   FileSpreadsheet,
   History,
+  ListChecks,
   Printer,
   Settings2,
   Share2,
+  Sigma,
   Table2,
   Trash2,
   Upload,
+  UserRound,
   Users,
   UsersRound,
   Zap,
 } from 'lucide-react';
 import { updateCourse, type CourseInput } from '@shared/actions';
 import { permsSummary } from '@shared/permissions';
-import { passMark } from '@shared/grading';
+import { courseStats, DEFAULT_CONFIG, passMark } from '@shared/grading';
 import type { CourseData } from '@shared/types';
 import { call, cleanError, useLive } from '../lib/api';
 import { exportCourseWorkbook } from '../lib/excel';
-import { Badge, Button, Card, EmptyState, Loading, Select, Tabs, useConfirm, useToast } from '../components/ui';
+import { Badge, Button, Card, EmptyState, Loading, PageHeader, Select, Tabs, cx, useConfirm, useToast } from '../components/ui';
 import { CourseEditor, validCourse } from '../components/CourseEditor';
 import { ShareManager } from '../components/ShareManager';
 import { AuditLog } from '../components/AuditLog';
@@ -36,7 +40,7 @@ import { PrintSheet } from '../components/course/PrintSheet';
 import { StatsTab } from '../components/course/StatsTab';
 import { WorkDivision } from '../components/course/WorkDivision';
 
-const TAB_KEY = 'hue:course-tab';
+const TAB_KEY = 'marsad:course-tab';
 
 export function CoursePage() {
   const { courseId = '' } = useParams();
@@ -52,6 +56,11 @@ export function CoursePage() {
 
   const yearId = data.data?.year.id ?? (location.state as { yearId?: string } | null)?.yearId ?? '';
   const siblings = useLive(() => (yearId ? call('getYear', yearId) : Promise.resolve(null)), [yearId], (ev) => ev.years.includes(yearId));
+
+  const stats = useMemo(
+    () => courseStats(data.data?.students ?? [], data.data?.course.config ?? DEFAULT_CONFIG),
+    [data.data?.students, data.data?.course.config],
+  );
 
   if (data.loading && !data.data) return <Loading />;
   if (!data.data || data.data.course.deleted || data.data.year.deleted) {
@@ -75,24 +84,26 @@ export function CoursePage() {
   const courses = siblings.data?.courses ?? [];
 
   return (
-    <div className="flex min-h-full flex-col px-6 py-6 animate-fade-in">
-      <div className="mb-1 flex items-center gap-1 text-sm text-slate-500 no-print">
-        <Link to="/" className="hover:text-slate-800">
-          السنوات الدراسية
-        </Link>
-        <ChevronLeft className="size-4" />
-        <Link to={`/years/${year.id}`} className="hover:text-slate-800">
-          {year.name}
-        </Link>
-        <ChevronLeft className="size-4" />
-      </div>
-
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4 no-print">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-bold text-slate-900">{course.name}</h1>
+    <div className="flex min-h-full flex-col animate-fade-in">
+      <PageHeader
+        inner="px-6"
+        crumbs={
+          <>
+            <Link to="/" className="hover:text-slate-800">
+              السنوات الدراسية
+            </Link>
+            <ChevronLeft className="size-3.5" />
+            <Link to={`/years/${year.id}`} className="hover:text-slate-800">
+              {year.name}
+            </Link>
+            <ChevronLeft className="size-3.5" />
+          </>
+        }
+        title={course.name}
+        badges={
+          <>
             {course.code && (
-              <span dir="ltr" className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-sm font-bold text-slate-600">
+              <span dir="ltr" className="rounded-lg bg-slate-100 px-2 py-0.5 font-mono text-sm font-bold text-slate-600 ring-1 ring-inset ring-slate-200/70">
                 {course.code}
               </span>
             )}
@@ -111,73 +122,86 @@ export function CoursePage() {
                 مشاركة
               </Badge>
             )}
-          </div>
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-sm text-slate-500">
-            {course.instructor && <span>{course.instructor}</span>}
-            <span className="flex items-center gap-1">
-              <Users className="size-3.5" />
-              <span className="num font-semibold text-slate-700">{students.length}</span> طالب
-            </span>
-            <span>
-              الدرجة من <span className="num font-semibold text-slate-700">{course.config.totalTargetScore}</span>
-            </span>
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {courses.length > 1 && (
-            <Select
-              value={course.id}
-              onChange={(e) => navigate(`/courses/${e.target.value}`, { state: { yearId: year.id } })}
-              className="w-56"
-              aria-label="مادة تانية"
+          </>
+        }
+        meta={
+          <>
+            {course.instructor && (
+              <span className="flex items-center gap-1.5">
+                <UserRound className="size-3.5 text-slate-400" />
+                {course.instructor}
+              </span>
+            )}
+            <MetaStat icon={<Users className="size-3.5" />} label="الطلاب" value={students.length} />
+            <MetaStat icon={<ListChecks className="size-3.5" />} label="اترصد" value={`${stats.completion}%`} />
+            <MetaStat icon={<Sigma className="size-3.5" />} label="المتوسط" value={`${formatNum(stats.average)} / ${course.config.totalTargetScore}`} />
+            <MetaStat
+              icon={<CircleCheck className="size-3.5" />}
+              label="نجاح"
+              value={`${stats.passRate}%`}
+              tone={students.length === 0 ? undefined : stats.passRate >= 50 ? 'text-emerald-700' : 'text-rose-700'}
+            />
+          </>
+        }
+        actions={
+          <>
+            {courses.length > 1 && (
+              <Select
+                value={course.id}
+                onChange={(e) => navigate(`/courses/${e.target.value}`, { state: { yearId: year.id } })}
+                className="w-56"
+                aria-label="مادة تانية"
+              >
+                {courses.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </Select>
+            )}
+            <Button
+              icon={<Download className="size-4" />}
+              onClick={async () => {
+                try {
+                  if (await exportCourseWorkbook(d)) toast('اتحفظ ملف الكنترول');
+                } catch (e) {
+                  toast(cleanError(e), 'error');
+                }
+              }}
             >
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </Select>
-          )}
-          <Button
-            icon={<Download className="size-4" />}
-            onClick={async () => {
-              try {
-                if (await exportCourseWorkbook(d)) toast('اتحفظ ملف الكنترول');
-              } catch (e) {
-                toast(cleanError(e), 'error');
-              }
-            }}
-          >
-            تصدير للكنترول
-          </Button>
-        </div>
-      </div>
+              تصدير للكنترول
+            </Button>
+          </>
+        }
+        tabs={
+          <Tabs
+            flush
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { id: 'grid', label: 'الرصد', icon: <Table2 className="size-4" /> },
+              { id: 'roster', label: 'الطلاب', icon: <Users className="size-4" /> },
+              { id: 'quick', label: 'رصد سريع', icon: <Zap className="size-4" /> },
+              { id: 'upload', label: 'رفع Excel', icon: <Upload className="size-4" /> },
+              { id: 'print', label: 'الكشف', icon: <Printer className="size-4" /> },
+              { id: 'stats', label: 'الإحصائيات', icon: <BarChart3 className="size-4" /> },
+              { id: 'work', label: 'توزيع الرصد', icon: <UsersRound className="size-4" />, hidden: !hasShares },
+              { id: 'share', label: 'المشاركة', icon: <Share2 className="size-4" /> },
+              { id: 'log', label: 'السجل', icon: <History className="size-4" /> },
+              { id: 'settings', label: 'الإعدادات', icon: <Settings2 className="size-4" /> },
+            ]}
+          />
+        }
+      />
 
       {access.role === 'readonly' && (
-        <div className="mb-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 no-print">
+        <div className="mx-6 mt-4 flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-800 no-print">
           <Eye className="size-4 shrink-0" />
           المادة دي عندك للمشاهدة بس (المشاركة اتلغت أو صلاحياتك اتشالت). تقدر تطبع وتصدّر، لكن مش هتقدر تعدّل.
         </div>
       )}
 
-      <Tabs
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { id: 'grid', label: 'الرصد', icon: <Table2 className="size-4" /> },
-          { id: 'roster', label: 'الطلاب', icon: <Users className="size-4" /> },
-          { id: 'quick', label: 'رصد سريع', icon: <Zap className="size-4" /> },
-          { id: 'upload', label: 'رفع Excel', icon: <Upload className="size-4" /> },
-          { id: 'print', label: 'الكشف', icon: <Printer className="size-4" /> },
-          { id: 'stats', label: 'الإحصائيات', icon: <BarChart3 className="size-4" /> },
-          { id: 'work', label: 'توزيع الرصد', icon: <UsersRound className="size-4" />, hidden: !hasShares },
-          { id: 'share', label: 'المشاركة', icon: <Share2 className="size-4" /> },
-          { id: 'log', label: 'السجل', icon: <History className="size-4" /> },
-          { id: 'settings', label: 'الإعدادات', icon: <Settings2 className="size-4" /> },
-        ]}
-      />
-
-      <div className="mt-5 flex-1">
+      <div className="flex-1 px-6 py-5">
         {tab === 'grid' && <GradeGrid data={d} />}
         {tab === 'roster' && <RosterTab data={d} />}
         {tab === 'quick' && <QuickEntry data={d} />}
@@ -191,6 +215,22 @@ export function CoursePage() {
         {tab === 'settings' && <CourseSettings data={d} canEdit={canSettings} />}
       </div>
     </div>
+  );
+}
+
+function formatNum(n: number): string {
+  return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+}
+
+function MetaStat({ icon, label, value, tone }: { icon: ReactNode; label: string; value: ReactNode; tone?: string }) {
+  return (
+    <span className="flex items-center gap-1.5">
+      <span className="text-slate-400">{icon}</span>
+      {label}
+      <span dir="ltr" className={cx('num font-semibold text-slate-800', tone)}>
+        {value}
+      </span>
+    </span>
   );
 }
 

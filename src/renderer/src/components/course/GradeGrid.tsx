@@ -430,7 +430,7 @@ export function GradeGrid({ data }: { data: CourseData }) {
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node)) setMenu(null);
         }}
-        style={{ maxHeight: 'calc(100vh - 235px)' }}
+        style={{ maxHeight: 'calc(100vh - 300px)' }}
         className="min-h-0 flex-1 overflow-auto rounded-2xl border border-slate-200 bg-white outline-none focus:ring-2 focus:ring-brand-500/20"
       >
         <table className="grid-table num w-full text-sm">

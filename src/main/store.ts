@@ -125,13 +125,13 @@ CREATE TABLE IF NOT EXISTS shares (
 const SETTINGS_DEFAULTS: Omit<Settings, 'deviceId'> = {
   deviceName: '',
   relayUrl: DEFAULT_RELAY_URL,
-  printUniversity: 'Horus University Egypt',
-  printUniversityAr: 'جامعة حورس - مصر',
-  printFaculty: 'Faculty of Business Administration',
-  printFacultyAr: 'كلية إدارة الأعمال',
-  printCommittee: 'لجنة القياس والتقويم',
-  printLogoText: 'HUE',
-  printLanguage: 'en',
+  printUniversity: '',
+  printUniversityAr: '',
+  printFaculty: '',
+  printFacultyAr: '',
+  printCommittee: '',
+  printLogo: '',
+  printLanguage: 'ar',
 };
 
 function parseJson(text: string | null | undefined): unknown {

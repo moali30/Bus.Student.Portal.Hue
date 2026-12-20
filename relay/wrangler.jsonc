@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "hue-relay",
+  "name": "sync",
   "main": "src/index.ts",
   "compatibility_date": "2026-06-01",
   "workers_dev": true,
